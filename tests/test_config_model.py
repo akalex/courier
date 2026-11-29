@@ -147,6 +147,24 @@ def test_message_transform_config_extracts_crew_name(text, expected):
     assert isinstance(config, ForwarderConfig)
     assert config.message_transform is not None
     assert config.message_transform.build().render(text) == expected
+    assert config.message_transform.send_text_if_media_missing is True
+
+
+def test_message_transform_config_can_require_media():
+    config = COURIER_CONFIG.validate_python(
+        {
+            **FORWARDER,
+            "message_transform": {
+                "pattern": r"crew (?P<crew>\w+)",
+                "template": 'Draft for "$crew"',
+                "send_text_if_media_missing": False,
+            },
+        },
+    )
+
+    assert isinstance(config, ForwarderConfig)
+    assert config.message_transform is not None
+    assert config.message_transform.build().send_text_if_media_missing is False
 
 
 @pytest.mark.parametrize(

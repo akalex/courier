@@ -123,12 +123,25 @@ class Forwarder:
         if not text and not candidates:
             logger.info("Dropping message id=%s with no eligible content", message.id)
             return
+        require_media = (
+            self.message_transform is not None
+            and "text" in self.forward_content
+            and not self.message_transform.send_text_if_media_missing
+        )
+        if require_media and not candidates:
+            logger.info("Dropping transformed message id=%s because no eligible media is present", message.id)
+            return
         if not self._ledger.claim(message.id):
             logger.info("Dropping duplicate message id=%s", message.id)
             return
 
         try:
-            await self._deliver(message, text, candidates)
+            await self._deliver(
+                message,
+                text,
+                candidates,
+                require_media=require_media,
+            )
         except BaseException:
             self._ledger.release(message.id)
             raise
@@ -143,8 +156,24 @@ class Forwarder:
             if candidate_media_kinds(media.mime_type, media.filename) & self.media_types
         )
 
-    async def _deliver(self, message: Message, text: str, candidates: tuple[MediaRef, ...]) -> None:
+    async def _deliver(
+        self,
+        message: Message,
+        text: str,
+        candidates: tuple[MediaRef, ...],
+        *,
+        require_media: bool = False,
+    ) -> None:
         attachments, temporary_failure = await self._fetch_eligible(message, candidates)
+        if require_media and not attachments:
+            if temporary_failure is not None:
+                logger.warning(
+                    "Media for transformed message id=%s is temporarily unavailable; requesting redelivery",
+                    message.id,
+                )
+                raise temporary_failure
+            logger.info("Dropping transformed message id=%s because its media could not be downloaded", message.id)
+            return
         if not text and not attachments:
             if temporary_failure is not None:
                 logger.warning("Media for message id=%s is temporarily unavailable; requesting redelivery", message.id)

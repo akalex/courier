@@ -2,6 +2,12 @@
 
 Notable changes to Courier are documented here. This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use Semantic Versioning.
 
+## [0.11.0] - 2026-11-29
+
+### Added
+
+- Added `message_transform.send_text_if_media_missing`. It defaults to `true`, preserving existing text forwarding when eligible media is missing or unavailable; set it to `false` to require media.
+
 ## [0.10.1] - 2026-11-28
 
 ### Fixed

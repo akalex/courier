@@ -136,6 +136,10 @@ class MessageTransformSettings(_Section):
     template: NonEmptyStr = Field(
         description="Replacement text using $name or ${name} placeholders for named capture groups.",
     )
+    send_text_if_media_missing: bool = Field(
+        default=True,
+        description="Send the transformed text when the eligible media is missing or cannot be downloaded.",
+    )
 
     @model_validator(mode="after")
     def _valid_transform(self) -> Self:
@@ -143,7 +147,11 @@ class MessageTransformSettings(_Section):
         return self
 
     def build(self) -> MessageTextTransform:
-        return MessageTextTransform(self.pattern, self.template)
+        return MessageTextTransform(
+            self.pattern,
+            self.template,
+            send_text_if_media_missing=self.send_text_if_media_missing,
+        )
 
 
 class _CommonConfig(_Section):

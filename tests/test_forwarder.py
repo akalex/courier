@@ -121,6 +121,106 @@ async def test_forwarder_transforms_message_text_and_forwards_video():
 
 
 @pytest.mark.asyncio
+async def test_forwarder_sends_matching_transform_without_media_by_default():
+    transport = FakeTransport()
+    forwarder = Forwarder(
+        source_chat_id="source",
+        target_chat_id="target",
+        destination=transport,
+        message_transform=MessageTextTransform(
+            r'crew (?P<crew>\w+)',
+            'Draft for "$crew"',
+        ),
+    )
+
+    await forwarder.handle_message(_message("text-only", text="crew Alpha"))
+
+    assert transport.sent == [
+        {
+            "chat_id": "target",
+            "text": 'Draft for "Alpha"',
+            "attachments": (),
+        },
+    ]
+
+
+@pytest.mark.asyncio
+async def test_forwarder_can_require_media_for_transformed_text():
+    transport = FakeTransport()
+    forwarder = Forwarder(
+        source_chat_id="source",
+        target_chat_id="target",
+        destination=transport,
+        message_transform=MessageTextTransform(
+            r'crew (?P<crew>\w+)',
+            'Draft for "$crew"',
+            send_text_if_media_missing=False,
+        ),
+    )
+
+    await forwarder.handle_message(_message("text-only-configured", text="crew Alpha"))
+
+    assert transport.sent == []
+
+
+@pytest.mark.asyncio
+async def test_forwarder_sends_transform_when_media_download_is_unavailable_by_default():
+    transport = FakeTransport()
+    forwarder = Forwarder(
+        source_chat_id="source",
+        target_chat_id="target",
+        destination=transport,
+        message_transform=MessageTextTransform(
+            r'crew (?P<crew>\w+)',
+            'Draft for "$crew"',
+        ),
+    )
+    media = RecordingMedia("video/mp4", "clip.mp4", None)
+
+    await forwarder.handle_message(
+        _message("missing-media", text="crew Alpha", attachments=(media,))
+    )
+
+    assert media.fetch_limits == [20 * 1024 * 1024]
+    assert transport.sent == [
+        {
+            "chat_id": "target",
+            "text": 'Draft for "Alpha"',
+            "attachments": (),
+        },
+    ]
+
+
+@pytest.mark.asyncio
+async def test_forwarder_can_send_transform_when_media_download_is_unavailable():
+    transport = FakeTransport()
+    forwarder = Forwarder(
+        source_chat_id="source",
+        target_chat_id="target",
+        destination=transport,
+        message_transform=MessageTextTransform(
+            r'crew (?P<crew>\w+)',
+            'Draft for "$crew"',
+            send_text_if_media_missing=True,
+        ),
+    )
+    media = RecordingMedia("video/mp4", "clip.mp4", None)
+
+    await forwarder.handle_message(
+        _message("missing-media-configured", text="crew Alpha", attachments=(media,))
+    )
+
+    assert media.fetch_limits == [20 * 1024 * 1024]
+    assert transport.sent == [
+        {
+            "chat_id": "target",
+            "text": 'Draft for "Alpha"',
+            "attachments": (),
+        },
+    ]
+
+
+@pytest.mark.asyncio
 async def test_forwarder_nonmatching_transform_preserves_configured_media_selection():
     transport = FakeTransport()
     forwarder = Forwarder(

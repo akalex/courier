@@ -365,6 +365,12 @@
           "minLength": 1,
           "title": "Template",
           "type": "string"
+        },
+        "send_text_if_media_missing": {
+          "default": true,
+          "description": "Send the transformed text when the eligible media is missing or cannot be downloaded.",
+          "title": "Send Text If Media Missing",
+          "type": "boolean"
         }
       },
       "required": [

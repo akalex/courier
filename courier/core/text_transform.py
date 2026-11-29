@@ -7,7 +7,14 @@ from string import Template
 class MessageTextTransform:
     """Extract named values from a message with a regex and render a text template."""
 
-    def __init__(self, pattern: str, template: str) -> None:
+    def __init__(
+        self,
+        pattern: str,
+        template: str,
+        *,
+        send_text_if_media_missing: bool = True,
+    ) -> None:
+        self.send_text_if_media_missing = send_text_if_media_missing
         try:
             self._pattern = re.compile(pattern)
         except re.error as exc:
