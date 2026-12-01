@@ -2,6 +2,12 @@
 
 Notable changes to Courier are documented here. This changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use Semantic Versioning.
 
+## [0.11.1] - 2026-12-01
+
+### Fixed
+
+- Match crew names when `екіпаж` or `група` is followed directly by a quoted name, without requiring `FPV`.
+
 ## [0.11.0] - 2026-11-29
 
 ### Added

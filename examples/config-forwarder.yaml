@@ -34,5 +34,8 @@ target_chat_id: "120363000000000002@g.us"
 #   keywords: []                             # forward if the text contains any of these (case-insensitive)
 #   exclude_keywords: []                     # never forward if the text contains any of these
 #   senders: []                              # forward if sent by any of these IDs or names (OR with keywords)
+# message_transform:                         # optionally extract and reformat text with a regex
+#   pattern: '(?:екіпаж|група)\s+(?:FPV\s+)?[«“"](?P<crew>[^»”"]+)[»”"]'
+#   template: 'FPV crew "$crew"'
 # health_alerts: false                       # also send WAHA health alerts; normally the health monitor does this
 # alert_chat_id: "15551234567@c.us"          # required only when health_alerts is true

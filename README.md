@@ -203,12 +203,12 @@ To extract a crew name and send the drafted text with the source message's eligi
 
 ```yaml
 message_transform:
-  pattern: '(?:екіпаж|група)\s+FPV\s+[«“"](?P<crew>[^»”"]+)[»”"]'
+  pattern: '(?:екіпаж|група)\s+(?:FPV\s+)?[«“"](?P<crew>[^»”"]+)[»”"]'
   template: 'FPV crew "$crew"'
   send_text_if_media_missing: true
 ```
 
-This pattern recognizes either `екіпаж FPV` or `група FPV`, with straight quotes, Ukrainian angle quotes (`«...»`), or curly quotes (`“...”`) around the name. It captures the name immediately after that crew label, so later quoted `FPV` model names are not selected. `pattern` is a Python regular expression and must contain at least one named capture group. `template` uses `$name` or `${name}` placeholders matching those group names. `send_text_if_media_missing` defaults to `true`, sending transformed text even when eligible media is absent or cannot be downloaded. Set it to `false` to require eligible media. Courier uses the first regex match on the text selected for forwarding. If `text` is not selected by `forward_content`, the transform is not applied. If no match is found, text is omitted and eligible media selected by `forward_content` and `media_types` is still forwarded. Existing keyword and sender filters still run against the original source text.
+This pattern recognizes either `екіпаж` or `група`, optionally followed by `FPV`, with straight quotes, Ukrainian angle quotes (`«...»`), or curly quotes (`“...”`) around the name. It captures the name immediately after that crew label, so earlier or later quoted aircraft model names are not selected. `pattern` is a Python regular expression and must contain at least one named capture group. `template` uses `$name` or `${name}` placeholders matching those group names. `send_text_if_media_missing` defaults to `true`, sending transformed text even when eligible media is absent or cannot be downloaded. Set it to `false` to require eligible media. Courier uses the first regex match on the text selected for forwarding. If `text` is not selected by `forward_content`, the transform is not applied. If no match is found, text is omitted and eligible media selected by `forward_content` and `media_types` is still forwarded. Existing keyword and sender filters still run against the original source text.
 
 `webhook_url` is the URL WAHA calls to deliver events, so it must be reachable from the WAHA container or network. It is distinct from `waha.url`, which Courier uses to call WAHA. Give each Courier container its own `webhook_url`, typically based on its Compose service name; all containers can share the same WAHA session and internal `listen_port`.
 
@@ -219,7 +219,7 @@ For a Matrix destination, `target_chat_id` (and `alert_chat_id`, if alerts go to
 Courier publishes a JSON Schema for its config files. In VS Code with the [Red Hat YAML extension](https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml), make this the first line of a config file to get autocomplete, a description of each key on hover, and errors highlighted as you type:
 
 ```text
-# yaml-language-server: $schema=https://raw.githubusercontent.com/akalex/courier/0.11.0/courier-config.schema.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/akalex/courier/0.11.1/courier-config.schema.json
 ```
 
 Use the version that matches your `COURIER_TAG`. This also works when editing files on the VM over Remote-SSH. The files in [examples/](examples/) point at the schema in this repository.
@@ -318,7 +318,7 @@ The Oracle `VM.Standard.A1.Flex` shape uses ARM64. Courier's published image inc
 4. `.env` belongs to WAHA. The only Courier line it holds is the image tag every Courier container runs. Add it to the generated file:
 
    ```bash
-   echo "COURIER_TAG=0.11.0" >> .env
+   echo "COURIER_TAG=0.11.1" >> .env
    ```
 
    Use an exact version for a reproducible deployment, or `latest` to follow the newest release. Everything else Courier needs goes in its YAML files; compare with [.env.example](.env.example).
@@ -328,7 +328,7 @@ The Oracle `VM.Standard.A1.Flex` shape uses ARM64. Courier's published image inc
    `config.yaml` (`courier-aircraft-losses`, forwards messages that mention `urgent` or `alert`):
 
    ```yaml
-   # yaml-language-server: $schema=https://raw.githubusercontent.com/akalex/courier/0.11.0/courier-config.schema.json
+   # yaml-language-server: $schema=https://raw.githubusercontent.com/akalex/courier/0.11.1/courier-config.schema.json
    role: forwarder
    webhook_url: http://courier-aircraft-losses:8000/webhook
 
@@ -350,7 +350,7 @@ The Oracle `VM.Standard.A1.Flex` shape uses ARM64. Courier's published image inc
    `config-tfl.yaml` (`courier-tfl`, forwards only video attachments, without captions):
 
    ```yaml
-   # yaml-language-server: $schema=https://raw.githubusercontent.com/akalex/courier/0.11.0/courier-config.schema.json
+   # yaml-language-server: $schema=https://raw.githubusercontent.com/akalex/courier/0.11.1/courier-config.schema.json
    role: forwarder
    webhook_url: http://courier-tfl:8000/webhook
 
@@ -368,7 +368,7 @@ The Oracle `VM.Standard.A1.Flex` shape uses ARM64. Courier's published image inc
    `config-health.yaml` (`courier-health`, the only container that sends health alerts):
 
    ```yaml
-   # yaml-language-server: $schema=https://raw.githubusercontent.com/akalex/courier/0.11.0/courier-config.schema.json
+   # yaml-language-server: $schema=https://raw.githubusercontent.com/akalex/courier/0.11.1/courier-config.schema.json
    role: health-monitor
    webhook_url: http://courier-health:8000/webhook
    alert_chat_id: "15551234567@c.us"

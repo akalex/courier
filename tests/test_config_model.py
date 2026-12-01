@@ -130,6 +130,7 @@ def test_empty_sections_mean_defaults():
         ("28.11.2026 14:05, СтП «ОСАКА» екіпаж FPV «ХЕНТАЙ» 2 р", 'FPV crew "ХЕНТАЙ"'),
         ('13:10група FPV «АНУБІС» (рр 1158омпбр) FPV "Шурікен 10"СВП', 'FPV crew "АНУБІС"'),
         ("28.11.2026 15:54 СтП «РАНЧО» екіпаж FPV «СОКІЛ» 1 рУБпАК", 'FPV crew "СОКІЛ"'),
+        ('12:35 СтП УБпЛАрвмт(ок) "ВАЙПЕР" екіпаж "ВА-БАНК" рБпАК 3', 'FPV crew "ВА-БАНК"'),
         ("message without a crew", None),
     ],
 )
@@ -138,7 +139,7 @@ def test_message_transform_config_extracts_crew_name(text, expected):
         {
             **FORWARDER,
             "message_transform": {
-                "pattern": r'(?:екіпаж|група)\s+FPV\s+[«“"](?P<crew>[^»”"]+)[»”"]',
+                "pattern": r'(?:екіпаж|група)\s+(?:FPV\s+)?[«“"](?P<crew>[^»”"]+)[»”"]',
                 "template": 'FPV crew "$crew"',
             },
         },
